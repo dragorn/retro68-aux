@@ -13,6 +13,7 @@ add_library(aux STATIC
     src/inet.c
     src/malloc.c
     src/math.c
+    src/matherr.c
     src/random.c
     src/resource.c
     src/scanf.c
