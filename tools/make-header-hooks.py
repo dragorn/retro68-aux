@@ -36,7 +36,7 @@ def main():
         with open(os.path.join(inc, h), encoding="latin-1", newline="") as f:
             old = f.read().splitlines(keepends=True)
         k = max(i for i, l in enumerate(old) if l.startswith("#endif"))
-        if "__" not in old[k]:
+        if "__" not in old[k] and "_h" not in old[k]:
             sys.exit("%s: last #endif is not the include guard: %r" % (h, old[k]))
         new = old[:k] + ["#include <auxext/%s>\t/* libaux */\n" % name, "\n"] + old[k:]
         diff = difflib.unified_diff(old, new, "a/" + h, "b/" + h, n=3)

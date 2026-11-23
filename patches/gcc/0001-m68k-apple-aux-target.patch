@@ -1,7 +1,7 @@
 diff -ruN a/gcc/config/m68k/aux.h b/gcc/config/m68k/aux.h
 --- a/gcc/config/m68k/aux.h	1969-12-31 19:00:00
 +++ b/gcc/config/m68k/aux.h	2026-11-23 10:06:28
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,109 @@
 +/* Definitions for Motorola 68k running Apple A/UX 3.x.
 +   Objects are ELF; the linker wrapper converts linked programs to the
 +   A/UX COFF executable format.  The calling convention is the m68k SVR4
@@ -56,12 +56,13 @@ diff -ruN a/gcc/config/m68k/aux.h b/gcc/config/m68k/aux.h
 +#undef ENDFILE_SPEC
 +#define ENDFILE_SPEC "crtend.o%s crtn.o%s"
 +
-+/* libaux adds what A/UX's libc lacks (atexit, snprintf, ...).  Programs run
-+   in POSIX mode (libposix's __compatmode) with libbsd's extras, unless -bsd
-+   or -svid selects that mode instead, as cc -ZB and -ZS do.  */
++/* libaux adds what A/UX's libc lacks (atexit, snprintf, ...); its C99 math
++   functions use libm.  Programs run in POSIX mode (libposix's __compatmode)
++   with libbsd's extras, unless -bsd or -svid selects that mode instead, as
++   cc -ZB and -ZS do.  */
 +#undef LIB_SPEC
 +#define LIB_SPEC \
-+  "%{bsd:-lbsd;svid:-lsvid;:-lposix -lbsd} -laux -lc"
++  "%{bsd:-lbsd;svid:-lsvid;:-lposix -lbsd} -laux -lm -lc"
 +
 +#undef LINK_GCC_C_SEQUENCE_SPEC
 +#define LINK_GCC_C_SEQUENCE_SPEC "--start-group %G %L --end-group"
@@ -71,6 +72,9 @@ diff -ruN a/gcc/config/m68k/aux.h b/gcc/config/m68k/aux.h
 +#undef LINK_SPEC
 +#define LINK_SPEC \
 +  "%{!nostdlib:%{!nodefaultlibs:--wrap=free --wrap=realloc}}"
++
++/* A/UX's headers predate C++, so they are read as extern "C".  */
++#define SYSTEM_IMPLICIT_EXTERN_C 1
 +
 +/* Types as A/UX's headers define them.  */
 +#undef SIZE_TYPE

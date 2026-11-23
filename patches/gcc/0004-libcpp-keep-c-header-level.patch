@@ -1,0 +1,20 @@
+--- a/libcpp/files.cc
++++ b/libcpp/files.cc
+@@ -211,7 +211,7 @@
+ static int pchf_save_compare (const void *e1, const void *e2);
+ static int pchf_compare (const void *d_p, const void *e_p);
+ static bool check_file_against_entries (cpp_reader *, _cpp_file *, bool);
+-static void _cpp_post_stack_file (cpp_reader *, _cpp_file *, include_type, bool);
++static void _cpp_post_stack_file (cpp_reader *, _cpp_file *, include_type, int);
+ 
+ /* Given a filename in FILE->PATH, with the empty string interpreted
+    as <stdin>, open it.
+@@ -1038,7 +1038,7 @@
+ 
+ static void
+ _cpp_post_stack_file (cpp_reader *pfile, _cpp_file *file, include_type type,
+-		      bool sysp)
++		      int sysp)
+ {
+   /* In the case of a normal #include, we're now at the start of the
+      line *following* the #include.  A separate location_t for this

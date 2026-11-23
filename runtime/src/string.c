@@ -124,3 +124,17 @@ void *memrchr(const void *s, int c, size_t n)
             return (void *)p;
     return NULL;
 }
+
+/* declared but missing from libc; A/UX only has the C locale */
+int strcoll(const char *a, const char *b)
+{
+    return strcmp(a, b);
+}
+
+size_t strxfrm(char *dst, const char *src, size_t n)
+{
+    size_t len = strlen(src);
+    if (n)
+        strlcpy(dst, src, n);
+    return len;
+}

@@ -6,7 +6,8 @@ auxsend.py - copy a file to an A/UX machine over telnet.
 
 Needs nothing on the A/UX side beyond a stock install: the file is typed into
 the shell as echo commands with octal escapes, written through one open file
-descriptor, then checked with sum(1) and renamed into place.  DEST defaults to
+descriptor, then checked with sum(1) and renamed into place with the local
+file's permissions.  DEST defaults to
 /tmp/BASENAME; if DEST is a directory the file keeps its name.  Without
 --password, the password is asked for when the login wants one.
 """
@@ -228,6 +229,7 @@ def main():
     if st != 0 or got != want:
         sys.exit("auxsend: checksum mismatch on %s: A/UX sum says %r, expected %r" %
                  (part, out.strip(), want))
+    run(t, "chmod %o %s" % (os.stat(a.file).st_mode & 0o777, quote(part)))
     out, st = run(t, "mv %s %s </dev/null" % (quote(part), quote(dest)))
     if st != 0:
         sys.exit("auxsend: mv failed: %s" % out.strip())

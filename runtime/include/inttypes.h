@@ -4,6 +4,7 @@
 #define __auxext_inttypes_h
 
 #include <stdint.h>
+#include <stdlib.h>
 
 #define PRId8 "d"
 #define PRIi8 "i"
@@ -61,11 +62,14 @@ extern "C" {
 #endif
 intmax_t strtoimax(const char *__nptr, char **__endptr, int __base);
 uintmax_t strtoumax(const char *__nptr, char **__endptr, int __base);
+intmax_t imaxabs(intmax_t __v);
+imaxdiv_t imaxdiv(intmax_t __n, intmax_t __d);
 #ifdef __cplusplus
 }
 #endif
 
 #define strtoimax(n, e, b) ((intmax_t)strtoll((n), (e), (b)))
 #define strtoumax(n, e, b) ((uintmax_t)strtoull((n), (e), (b)))
+#define imaxabs(v) ((intmax_t)llabs(v))
 
 #endif

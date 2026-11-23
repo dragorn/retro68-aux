@@ -201,8 +201,7 @@ ExternalProject_Add(runtime
 
 ##################### libstdc++ (needs libaux for its link tests)
 
-# off until libaux has the C99 math functions the libstdc++ std module exports
-option(AUX_BUILD_LIBSTDCXX "build libstdc++ for the target" OFF)
+option(AUX_BUILD_LIBSTDCXX "build libstdc++ for the target" ON)
 if(AUX_BUILD_LIBSTDCXX)
     ExternalProject_Get_Property(gcc BINARY_DIR)
     ExternalProject_Add_Step(gcc libstdcxx
