@@ -1,0 +1,14 @@
+--- a/src/dbutil.c
++++ b/src/dbutil.c
+@@ -646,9 +646,9 @@
+ 	}
+ 
+ 	if (fcntl(fd, F_SETFL, fl | O_NONBLOCK) == -1) {
+-		if (errno == ENODEV) {
++		if (errno == ENODEV || errno == ENOTTY) {
+ 			/* Some devices (like /dev/null redirected in)
+-			 * can't be set to non-blocking */
++			 * can't be set to non-blocking; A/UX says ENOTTY */
+ 			TRACE(("ignoring ENODEV for setnonblocking"))
+ 		} else {
+ 			dropbear_exit("Couldn't set nonblocking");

@@ -1,0 +1,29 @@
+--- a/src/svr-chansession.c
++++ b/src/svr-chansession.c
+@@ -966,9 +966,15 @@
+ 	const struct ChanSess *chansess = user_data;
+ 	char *usershell = NULL;
+ 	char *cp = NULL;
++	char *tz = NULL;
+ 	char *envcp = getenv("LANG");
+ 	if (envcp != NULL) {
+ 		cp = m_strdup(envcp);
++	}
++	/* A/UX assumes Pacific time when TZ is unset */
++	envcp = getenv("TZ");
++	if (envcp != NULL) {
++		tz = m_strdup(envcp);
+ 	}
+ 
+ 	/* with uClinux we'll have vfork()ed, so don't want to overwrite the
+@@ -1015,6 +1021,10 @@
+ 	if (cp != NULL) {
+ 		addnewvar("LANG", cp);
+ 		m_free(cp);
++	}
++	if (tz != NULL) {
++		addnewvar("TZ", tz);
++		m_free(tz);
+ 	}	
+ 	if (chansess->term != NULL) {
+ 		addnewvar("TERM", chansess->term);

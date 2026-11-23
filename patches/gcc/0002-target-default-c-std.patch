@@ -1,0 +1,16 @@
+--- a/gcc/c-family/c-opts.cc
++++ b/gcc/c-family/c-opts.cc
+@@ -261,8 +261,13 @@
+ 
+   if (c_language == clk_c)
+     {
++#ifdef C_DEFAULT_STD_GNU17
++      /* The target's system headers need pre-C23 rules.  */
++      set_std_c17 (false /* ISO */);
++#else
+       /* The default for C is gnu23.  */
+       set_std_c23 (false /* ISO */);
++#endif
+ 
+       /* If preprocessing assembly language, accept any of the C-family
+ 	 front end options since the driver may pass them through.  */

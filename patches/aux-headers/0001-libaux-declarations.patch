@@ -1,0 +1,200 @@
+diff -ru a/arpa/inet.h b/arpa/inet.h
+--- a/arpa/inet.h
++++ b/arpa/inet.h
+@@ -26,4 +26,6 @@
+ struct	in_addr inet_makeaddr();
+ unsigned long inet_network();
+ 
++#include <auxext/arpa_inet.h>	/* libaux */
++
+ #endif /* __arpa_inet_h */
+diff -ru a/errno.h b/errno.h
+--- a/errno.h
++++ b/errno.h
+@@ -28,4 +28,6 @@
+ #endif
+ extern int errno;
+ 
++#include <auxext/errno.h>	/* libaux */
++
+ #endif /* __errno_h */
+diff -ru a/grp.h b/grp.h
+--- a/grp.h
++++ b/grp.h
+@@ -66,4 +66,6 @@
+ #endif /* __STDC__ */
+ #endif /* _SYSV_SOURCE */
+ 
++#include <auxext/grp.h>	/* libaux */
++
+ #endif /* __grp_h */
+diff -ru a/math.h b/math.h
+--- a/math.h
++++ b/math.h
+@@ -196,4 +196,6 @@
+ 
+ #endif /* !__STDC__ */
+ 
++#include <auxext/math.h>	/* libaux */
++
+ #endif /* __math_h */
+diff -ru a/netdb.h b/netdb.h
+--- a/netdb.h
++++ b/netdb.h
+@@ -80,4 +80,6 @@
+ #define	NO_DATA		4 /* Valid name, no data record of requested type */
+ #define	NO_ADDRESS	NO_DATA		/* no address, look for MX record */
+ 
++#include <auxext/netdb.h>	/* libaux */
++
+ #endif /* __netdb_h */
+diff -ru a/pwd.h b/pwd.h
+--- a/pwd.h
++++ b/pwd.h
+@@ -79,4 +79,6 @@
+ #endif /* __STDC__ */
+ #endif /* _SYSV_SOURCE */
+ 
++#include <auxext/pwd.h>	/* libaux */
++
+ #endif /* __pwd_h */
+diff -ru a/signal.h b/signal.h
+--- a/signal.h
++++ b/signal.h
+@@ -91,4 +91,6 @@
+ 
+ #endif /* __STDC__ */
+ 
++#include <auxext/signal.h>	/* libaux */
++
+ #endif /* __signal_h */
+diff -ru a/stdio.h b/stdio.h
+--- a/stdio.h
++++ b/stdio.h
+@@ -199,4 +199,6 @@
+ # define fileno(p)	(p)->_file
+ #endif
+ 
++#include <auxext/stdio.h>	/* libaux */
++
+ #endif /* __stdio_h */
+diff -ru a/stdlib.h b/stdlib.h
+--- a/stdlib.h
++++ b/stdlib.h
+@@ -110,4 +110,6 @@
+   void     qsort();
+ #endif /* __STDC__ */
+ 
++#include <auxext/stdlib.h>	/* libaux */
++
+ #endif /* __stdlib_h */
+diff -ru a/string.h b/string.h
+--- a/string.h
++++ b/string.h
+@@ -77,4 +77,6 @@
+   long strtol();
+ #endif /* __STDC__ */
+ 
++#include <auxext/string.h>	/* libaux */
++
+ #endif /* __string_h */
+diff -ru a/sys/ioctl.h b/sys/ioctl.h
+--- a/sys/ioctl.h
++++ b/sys/ioctl.h
+@@ -282,4 +282,6 @@
+ 	unsigned char	ser_break;		/* break status */
+ };
+ 
++#include <auxext/sys_ioctl.h>	/* libaux */
++
+ #endif /* __sys_ioctl_h */
+diff -ru a/sys/resource.h b/sys/resource.h
+--- a/sys/resource.h
++++ b/sys/resource.h
+@@ -35,4 +35,6 @@
+ 	int	rlim_max;		/* maximum value for rlim_cur */
+ };
+ 
++#include <auxext/sys_resource.h>	/* libaux */
++
+ #endif /* __sys_resource_h */
+diff -ru a/sys/socket.h b/sys/socket.h
+--- a/sys/socket.h
++++ b/sys/socket.h
+@@ -167,4 +167,6 @@
+ 
+ #define	MSG_MAXIOVLEN	16
+ 
++#include <auxext/sys_socket.h>	/* libaux */
++
+ #endif /* __sys_socket_h */
+diff -ru a/sys/stat.h b/sys/stat.h
+--- a/sys/stat.h
++++ b/sys/stat.h
+@@ -201,4 +201,6 @@
+ #endif /* __STDC__ */
+ 
+ #endif /* _POSIX_SOURCE */
++#include <auxext/sys_stat.h>	/* libaux */
++
+ #endif /* __sys_stat_h */
+diff -ru a/sys/time.h b/sys/time.h
+--- a/sys/time.h
++++ b/sys/time.h
+@@ -63,4 +63,6 @@
+ #ifdef _AUX_SOURCE
+ #define MACTIMEDELTA	(((365*(1970-1904))+((1970-1904)/4)+1)*24*60*60)
+ #endif /* _AUX_SOURCE */
++#include <auxext/sys_time.h>	/* libaux */
++
+ #endif /* __sys_time_h */
+diff -ru a/sys/types.h b/sys/types.h
+--- a/sys/types.h
++++ b/sys/types.h
+@@ -148,4 +148,6 @@
+   typedef unsigned long	ino_tl;
+ #endif /* _AUX_SOURCE */
+ 
++#include <auxext/sys_types.h>	/* libaux */
++
+ #endif /* __sys_types_h */
+diff -ru a/sys/uio.h b/sys/uio.h
+--- a/sys/uio.h
++++ b/sys/uio.h
+@@ -51,4 +51,6 @@
+ #define UIO_SYSSPACE	UIOSEG_KERNEL
+ #define UIO_USERSPACE	UIOSEG_USER
+ 
++#include <auxext/sys_uio.h>	/* libaux */
++
+ #endif /* __sys_uio_h */
+diff -ru a/sys/wait.h b/sys/wait.h
+--- a/sys/wait.h
++++ b/sys/wait.h
+@@ -117,4 +117,6 @@
+ #define WNOHANG		1	/* dont hang in wait */
+ #define	WUNTRACED	2	/* tell about stopped, untraced children */
+ 
++#include <auxext/sys_wait.h>	/* libaux */
++
+ #endif /* __sys_wait_h */
+diff -ru a/time.h b/time.h
+--- a/time.h
++++ b/time.h
+@@ -105,4 +105,6 @@
+ # endif /* !CLK_TCK */
+ #endif /* _POSIX_SOURCE */
+ 
++#include <auxext/time.h>	/* libaux */
++
+ #endif /* __time_h */
+diff -ru a/unistd.h b/unistd.h
+--- a/unistd.h
++++ b/unistd.h
+@@ -203,4 +203,6 @@
+ #endif /*  _FIPS_151_SOURCE */
+ #endif /* _POSIX_SOURCE */
+ 
++#include <auxext/unistd.h>	/* libaux */
++
+ #endif /* __unistd_h */

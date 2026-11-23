@@ -1,0 +1,179 @@
+diff -ruN a/gcc/config/m68k/aux.h b/gcc/config/m68k/aux.h
+--- a/gcc/config/m68k/aux.h	1969-12-31 19:00:00
++++ b/gcc/config/m68k/aux.h	2026-11-23 10:06:28
+@@ -0,0 +1,105 @@
++/* Definitions for Motorola 68k running Apple A/UX 3.x.
++   Objects are ELF; the linker wrapper converts linked programs to the
++   A/UX COFF executable format.  The calling convention is the m68k SVR4
++   one, which matches A/UX's cc: pointers are returned in %a0 (copied to
++   %d0), floating point values in %fp0, and small structures in registers.
++
++   This file is part of GCC.
++
++   GCC is free software; you can redistribute it and/or modify
++   it under the terms of the GNU General Public License as published by
++   the Free Software Foundation; either version 3, or (at your option)
++   any later version.
++
++   GCC is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   GNU General Public License for more details.
++
++   You should have received a copy of the GNU General Public License
++   along with GCC; see the file COPYING3.  If not see
++   <http://www.gnu.org/licenses/>.  */
++
++#undef TARGET_OS_CPP_BUILTINS
++#define TARGET_OS_CPP_BUILTINS()		\
++  do						\
++    {						\
++      builtin_define_std ("unix");		\
++      builtin_define_std ("m68k");		\
++      builtin_define ("__aux__");		\
++      builtin_define ("__AUX__");		\
++      builtin_assert ("system=unix");		\
++      builtin_assert ("system=aux");		\
++    }						\
++  while (0)
++
++/* A/UX's cpp defines the SYSV, BSD and AUX feature macros by default; POSIX is
++   added so <unistd.h> and friends declare their functions.  -posix is the
++   strict environment, like cc -ZP.  */
++#undef CPP_SPEC
++#define CPP_SPEC \
++  "%{posix:-D_POSIX_SOURCE;:-D_POSIX_SOURCE -D_SYSV_SOURCE -D_BSD_SOURCE -D_AUX_SOURCE}"
++
++/* A/UX's headers still declare many functions K&R style ("double sin();"),
++   which C23 would read as taking no arguments: default C to gnu17.  */
++#define C_DEFAULT_STD_GNU17 1
++
++/* crt1.o calls __istart, the .init function that crt2.o opens and crtn.o
++   closes; crtbegin.o/crtend.o add the static constructor calls to it.  */
++#undef STARTFILE_SPEC
++#define STARTFILE_SPEC "crt1.o%s crt2.o%s crtbegin.o%s"
++
++#undef ENDFILE_SPEC
++#define ENDFILE_SPEC "crtend.o%s crtn.o%s"
++
++/* libaux adds what A/UX's libc lacks (atexit, snprintf, ...).  Programs run
++   in POSIX mode (libposix's __compatmode) with libbsd's extras, unless -bsd
++   or -svid selects that mode instead, as cc -ZB and -ZS do.  */
++#undef LIB_SPEC
++#define LIB_SPEC \
++  "%{bsd:-lbsd;svid:-lsvid;:-lposix -lbsd} -laux -lc"
++
++#undef LINK_GCC_C_SEQUENCE_SPEC
++#define LINK_GCC_C_SEQUENCE_SPEC "--start-group %G %L --end-group"
++
++/* A/UX's free(NULL) and realloc(NULL, n) corrupt the heap; libaux's
++   wrappers handle NULL.  */
++#undef LINK_SPEC
++#define LINK_SPEC \
++  "%{!nostdlib:%{!nodefaultlibs:--wrap=free --wrap=realloc}}"
++
++/* Types as A/UX's headers define them.  */
++#undef SIZE_TYPE
++#define SIZE_TYPE "unsigned int"
++
++#undef PTRDIFF_TYPE
++#define PTRDIFF_TYPE "int"
++
++#undef WCHAR_TYPE
++#define WCHAR_TYPE "unsigned int"
++
++#undef WCHAR_TYPE_SIZE
++#define WCHAR_TYPE_SIZE 32
++
++/* Function return values, as in the m68k SVR4 ABI.  */
++#undef FUNCTION_VALUE_REGNO_P
++#define FUNCTION_VALUE_REGNO_P(N) \
++  ((N) == D0_REG || (N) == A0_REG || (TARGET_68881 && (N) == FP0_REG))
++
++#undef NEEDS_UNTYPED_CALL
++#define NEEDS_UNTYPED_CALL 1
++
++#undef FUNCTION_VALUE
++#define FUNCTION_VALUE(VALTYPE, FUNC) \
++  m68k_function_value (VALTYPE, FUNC)
++
++#undef LIBCALL_VALUE
++#define LIBCALL_VALUE(MODE) \
++  m68k_libcall_value (MODE)
++
++#undef DEFAULT_PCC_STRUCT_RETURN
++#define DEFAULT_PCC_STRUCT_RETURN 0
++
++/* Programs are linked statically against A/UX's libc.a.  */
++#undef TARGET_HAVE_TLS
++#define TARGET_HAVE_TLS false
+diff -ruN a/gcc/config/m68k/aux.opt b/gcc/config/m68k/aux.opt
+--- a/gcc/config/m68k/aux.opt	1969-12-31 19:00:00
++++ b/gcc/config/m68k/aux.opt	2026-11-23 10:06:28
+@@ -0,0 +1,28 @@
++; A/UX driver options.
++
++; Copyright (C) 2026 Free Software Foundation, Inc.
++;
++; This file is part of GCC.
++;
++; GCC is free software; you can redistribute it and/or modify it under
++; the terms of the GNU General Public License as published by the Free
++; Software Foundation; either version 3, or (at your option) any later
++; version.
++;
++; GCC is distributed in the hope that it will be useful, but WITHOUT ANY
++; WARRANTY; without even the implied warranty of MERCHANTABILITY or
++; FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
++; for more details.
++;
++; You should have received a copy of the GNU General Public License
++; along with GCC; see the file COPYING3.  If not see
++; <http://www.gnu.org/licenses/>.
++
++posix
++Driver
++
++bsd
++Driver
++
++svid
++Driver
+diff -ruN a/gcc/config/m68k/aux.opt.urls b/gcc/config/m68k/aux.opt.urls
+--- a/gcc/config/m68k/aux.opt.urls	1969-12-31 19:00:00
++++ b/gcc/config/m68k/aux.opt.urls	2026-11-23 10:06:28
+@@ -0,0 +1,2 @@
++; Autogenerated by regenerate-opt-urls.py from gcc/config/m68k/aux.opt and generated HTML
++
+diff -ruN a/gcc/config.gcc b/gcc/config.gcc
+--- a/gcc/config.gcc	2026-11-23 10:06:28
++++ b/gcc/config.gcc	2026-11-23 10:06:28
+@@ -2458,6 +2458,14 @@
+ m32rle-*-elf*)
+ 	tm_file="elfos.h newlib-stdint.h m32r/little.h ${tm_file}"
+ 	;;
++m68k-*-aux*)
++	default_m68k_cpu=68020
++	default_cf_cpu=5206
++	tm_file="${tm_file} m68k/m68kelf.h elfos.h glibc-stdint.h m68k/aux.h"
++	tm_defines="${tm_defines} MOTOROLA=1"
++	extra_options="${extra_options} m68k/aux.opt"
++	use_gcc_stdint=provide
++	;;
+ m68k-*-elf* | fido-*-elf*)
+ 	case ${target} in
+ 	fido-*-elf*)
+diff -ruN a/libgcc/config.host b/libgcc/config.host
+--- a/libgcc/config.host	2026-11-23 10:06:28
++++ b/libgcc/config.host	2026-11-23 10:06:28
+@@ -1018,6 +1018,10 @@
+ m32rle-*-elf*)
+ 	tmake_file=t-fdpbit
+ 	;;
++m68k-*-aux*)
++	tmake_file="$tmake_file m68k/t-floatlib"
++	extra_parts="crtbegin.o crtend.o"
++	;;
+ m68k-*-elf* | fido-*-elf)
+ 	tmake_file="$tmake_file m68k/t-floatlib"
+ 	;;

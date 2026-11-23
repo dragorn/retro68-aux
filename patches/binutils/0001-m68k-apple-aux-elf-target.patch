@@ -1,0 +1,22 @@
+diff -ru a/bfd/config.bfd b/bfd/config.bfd
+--- a/bfd/config.bfd	2026-11-23 09:55:05
++++ b/bfd/config.bfd	2026-11-23 09:55:05
+@@ -141,7 +141,6 @@
+  m68*-*-vsta* | \
+  m68*-*-vxworks* | \
+  m68*-apollo-* | \
+- m68*-apple-aux* | \
+  m68*-ericsson-* | \
+  m68*-netx-* | \
+  m88*-*-* | \
+diff -ru a/gas/configure.tgt b/gas/configure.tgt
+--- a/gas/configure.tgt	2026-11-23 09:55:05
++++ b/gas/configure.tgt	2026-11-23 09:55:05
+@@ -302,6 +302,7 @@
+   m68k-*-gnu*)				fmt=elf ;;
+   m68k-*-netbsd*)			fmt=elf em=nbsd ;;
+   m68k-*-haiku*)			fmt=elf em=haiku ;;
++  m68k-*-aux*)				fmt=elf ;;
+ 
+   s12z-*-*)				fmt=elf ;;
+ 

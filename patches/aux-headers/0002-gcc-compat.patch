@@ -1,0 +1,41 @@
+diff -ru a/netdb.h b/netdb.h
+--- a/netdb.h	2026-11-23 10:38:21
++++ b/netdb.h	2026-11-23 10:38:21
+@@ -62,11 +62,13 @@
+ 	int     r_number;       /* rpc program number */
+ };
+ 
++#ifndef __cplusplus
+ struct hostent	*gethostbyname(), *gethostbyaddr(), *gethostent();
+ struct netent	*getnetbyname(), *getnetbyaddr(), *getnetent();
+ struct servent	*getservbyname(), *getservbyport(), *getservent();
+ struct protoent	*getprotobyname(), *getprotobynumber(), *getprotoent();
+ struct rpcent	*getrpcbyname(), *getrpcbynumber(), *getrpcent();
++#endif /* !__cplusplus */
+ 
+ /*
+  * Error return codes from gethostbyname() and gethostbyaddr()
+diff -ru a/sys/param.h b/sys/param.h
+--- a/sys/param.h	1993-10-26 17:20:36
++++ b/sys/param.h	1993-10-26 17:20:36
+@@ -354,7 +354,7 @@
+  */
+ #define	_POSIX_VDISABLE		0377
+ #ifdef __STDC__
+-#ifndef NOINLINE
++#if !defined(NOINLINE) && !defined(__GNUC__)
+ 
+ __asm int
+ __spl_inline(int ipri)
+diff -ru a/unistd.h b/unistd.h
+--- a/unistd.h	2026-11-23 10:38:21
++++ b/unistd.h	2026-11-23 10:38:21
+@@ -119,7 +119,7 @@
+ pid_t getppid(void);
+ uid_t getuid(void);
+ int isatty(int fildes);
+-int link(const char *existing, const char *new);
++int link(const char *existing, const char *__new);
+ off_t lseek(int fildes, off_t offset, int whence);
+ long pathconf(const char *path, int name);
+ int pause(void);

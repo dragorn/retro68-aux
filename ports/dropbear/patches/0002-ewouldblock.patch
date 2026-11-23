@@ -1,0 +1,80 @@
+--- a/src/atomicio.c
++++ b/src/atomicio.c
+@@ -45,7 +45,7 @@
+ 		res = (f) (fd, s + pos, n - pos);
+ 		switch (res) {
+ 		case -1:
+-			if (errno == EINTR || errno == EAGAIN)
++			if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)
+ 				continue;
+ 			return 0;
+ 		case 0:
+--- a/src/common-channel.c
++++ b/src/common-channel.c
+@@ -425,7 +425,7 @@
+ 	cbuf_readptrs(cbuf, &circ_p1, &circ_len1, &circ_p2, &circ_len2);
+ 	written = write(fd, circ_p1, circ_len1);
+ 	if (written < 0) {
+-		if (errno != EINTR && errno != EAGAIN) {
++		if (errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK) {
+ 			TRACE(("channel IO write error fd %d %s", fd, strerror(errno)))
+ 			close_chan_fd(channel, fd, SHUT_WR);
+ 			return DROPBEAR_FAILURE;
+@@ -489,7 +489,7 @@
+ 	written = writev(fd, iov, io_count);
+ 
+ 	if (written < 0) {
+-		if (errno != EINTR && errno != EAGAIN) {
++		if (errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK) {
+ 			TRACE(("channel IO write error fd %d %s", fd, strerror(errno)))
+ 			close_chan_fd(channel, fd, SHUT_WR);
+ 			return DROPBEAR_FAILURE;
+--- a/src/dbutil.c
++++ b/src/dbutil.c
+@@ -503,7 +503,7 @@
+ 		maxlen = buf->size - buf->pos;
+ 		len = read(fd, buf_getwriteptr(buf, maxlen), maxlen);
+ 		if (len < 0) {
+-			if (errno == EINTR || errno == EAGAIN) {
++			if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) {
+ 				continue;
+ 			}
+ 			goto out;
+--- a/src/packet.c
++++ b/src/packet.c
+@@ -87,7 +87,7 @@
+ 	{
+ 	written = writev(ses.sock_out, iov, iov_count);
+ 	if (written < 0) {
+-		if (errno == EINTR || errno == EAGAIN) {
++		if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) {
+ 			TRACE2(("leave write_packet: EINTR"))
+ 			return;
+ 		} else {
+@@ -116,7 +116,7 @@
+ 	written = write(ses.sock_out, buf_getptr(writebuf, len), len);
+ 
+ 	if (written < 0) {
+-		if (errno == EINTR || errno == EAGAIN) {
++		if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) {
+ 			TRACE2(("leave writepacket: EINTR"))
+ 			return;
+ 		} else {
+@@ -187,7 +187,7 @@
+ 		}
+ 
+ 		if (len < 0) {
+-			if (errno == EINTR || errno == EAGAIN) {
++			if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) {
+ 				TRACE2(("leave read_packet: EINTR or EAGAIN"))
+ 				return;
+ 			} else {
+@@ -237,7 +237,7 @@
+ 		ses.remoteclosed();
+ 	}
+ 	if (slen < 0) {
+-		if (errno == EINTR || errno == EAGAIN) {
++		if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) {
+ 			TRACE2(("leave read_packet_init: EINTR"))
+ 			return DROPBEAR_FAILURE;
+ 		}
