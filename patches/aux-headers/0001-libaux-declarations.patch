@@ -8,6 +8,17 @@ diff -ru a/arpa/inet.h b/arpa/inet.h
 +#include <auxext/arpa_inet.h>	/* libaux */
 +
  #endif /* __arpa_inet_h */
+diff -ru a/ctype.h b/ctype.h
+--- a/ctype.h
++++ b/ctype.h
+@@ -80,5 +80,7 @@
+ 
+ #endif /* lint */
+ 
++#include <auxext/ctype.h>	/* libaux */
++
+ #endif /* _ctype_h */
+ 
 diff -ru a/errno.h b/errno.h
 --- a/errno.h
 +++ b/errno.h

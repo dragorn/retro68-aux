@@ -27,9 +27,6 @@ SECTIONS
     SHORT (0x4e75)          /* rts */
 
     . = ALIGN(4);
-    *(.rodata .rodata.* .gnu.linkonce.r.*)
-    *(.rodata1)
-    . = ALIGN(4);
     KEEP (*(.eh_frame))
     *(.gcc_except_table .gcc_except_table.*)
     . = ALIGN(4);
@@ -37,8 +34,12 @@ SECTIONS
     PROVIDE (etext = .);
   }
 
+  /* read-only data goes here too, as with A/UX's cc: libc's sscanf (through
+     ungetc) and old programs write to string literals */
   .data ALIGN(4) + 0x400000 :
   {
+    *(.rodata .rodata.* .gnu.linkonce.r.*)
+    *(.rodata1)
     *(.data .data.* .gnu.linkonce.d.*)
     *(.data1)
     *(.sdata .sdata.* .gnu.linkonce.s.*)

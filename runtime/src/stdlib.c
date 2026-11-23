@@ -1,9 +1,11 @@
 /* stdlib functions missing from A/UX 3.1's libc. */
 #include <ctype.h>
 #include <errno.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #ifndef ULLONG_MAX
 #define ULLONG_MAX (~0ULL)
@@ -116,6 +118,29 @@ long long llabs(long long v)
     return v < 0 ? -v : v;
 }
 
+lldiv_t lldiv(long long n, long long d)
+{
+    lldiv_t r = { n / d, n % d };
+    return r;
+}
+
+float strtof(const char *nptr, char **endptr)
+{
+    return (float)strtod(nptr, endptr);
+}
+
+/* only double precision */
+long double strtold(const char *nptr, char **endptr)
+{
+    return strtod(nptr, endptr);
+}
+
+void _Exit(int status)
+{
+    _exit(status);
+    __builtin_unreachable();
+}
+
 int setenv(const char *name, const char *value, int overwrite)
 {
     if (!name || !*name || strchr(name, '='))
@@ -172,4 +197,10 @@ long random(void)
     rand_state[0] = (unsigned long)(x >> 32);
     rand_state[1] = (unsigned long)x;
     return (long)((x >> 33) & 0x7fffffff);
+}
+
+imaxdiv_t imaxdiv(intmax_t n, intmax_t d)
+{
+    imaxdiv_t r = { n / d, n % d };
+    return r;
 }

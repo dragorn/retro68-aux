@@ -9,4 +9,6 @@ target_link_libraries(abitest m)
 
 if(EXISTS "${AUX_PREFIX}/m68k-apple-aux/lib/libstdc++.a")
     add_executable(hellocxx hellocxx.cc)
+    add_executable(cxxtest cxxtest.cc)
+    set_target_properties(cxxtest PROPERTIES CXX_STANDARD 20)
 endif()

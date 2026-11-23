@@ -1,5 +1,5 @@
 /* <string.h>: libaux additions and undeclared libc functions
-   (memmove and strerror are declared by A/UX) */
+   (memmove, strerror, strcoll and strxfrm are declared by A/UX) */
 #ifndef __auxext_string_h
 #define __auxext_string_h
 
