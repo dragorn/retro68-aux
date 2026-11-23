@@ -1,5 +1,6 @@
 // Checks the parts of libstdc++ that lean on A/UX's libc.
 #include <algorithm>
+#include <cerrno>
 #include <charconv>
 #include <chrono>
 #include <cmath>
@@ -65,6 +66,9 @@ int main()
     // A/UX's HUGE_VAL is DBL_MAX, what its libm returns on overflow
     check(std::isnan(std::nan("")) && std::isinf(INFINITY), "isnan/isinf");
     check(std::abs(std::hypot(3.0, 4.0) - 5.0) < 1e-12, "hypot");
+    errno = 0;
+    volatile double minus_one = -1;
+    check(std::isnan(std::sqrt(minus_one)) && errno == EDOM, "sqrt(-1) is NaN with EDOM");
 
     check(std::to_string(-123) == "-123" && std::stoi("77") == 77, "to_string/stoi");
     check(std::abs(std::stod("2.5e3") - 2500.0) < 1e-9, "stod");
