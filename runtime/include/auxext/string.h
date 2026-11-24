@@ -19,9 +19,9 @@ void *memrchr(const void *__s, int __c, size_t __n);
 /* in libc */
 int strcasecmp(const char *__a, const char *__b);
 int strncasecmp(const char *__a, const char *__b, size_t __n);
-void bcopy(const void *__src, void *__dst, int __n);
-int bcmp(const void *__a, const void *__b, int __n);
-void bzero(void *__s, int __n);
+void bcopy(const void *__src, void *__dst, size_t __n);
+int bcmp(const void *__a, const void *__b, size_t __n);
+void bzero(void *__s, size_t __n);
 int ffs(int __i);
 
 #ifdef __cplusplus

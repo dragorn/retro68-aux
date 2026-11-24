@@ -69,6 +69,16 @@ diff -ru a/pwd.h b/pwd.h
 +#include <auxext/pwd.h>	/* libaux */
 +
  #endif /* __pwd_h */
+diff -ru a/resolv.h b/resolv.h
+--- a/resolv.h
++++ b/resolv.h
+@@ -73,4 +73,6 @@
+ extern struct state _res;
+ extern char *p_cdname(), *p_rr(), *p_type(), *p_class();
+ 
++#include <auxext/resolv.h>	/* libaux */
++
+ #endif /* __resolv_h */
 diff -ru a/signal.h b/signal.h
 --- a/signal.h
 +++ b/signal.h
@@ -179,6 +189,16 @@ diff -ru a/sys/uio.h b/sys/uio.h
 +#include <auxext/sys_uio.h>	/* libaux */
 +
  #endif /* __sys_uio_h */
+diff -ru a/sys/vfs.h b/sys/vfs.h
+--- a/sys/vfs.h
++++ b/sys/vfs.h
+@@ -155,4 +155,6 @@
+ 
+ #endif
+ 
++#include <auxext/sys_vfs.h>	/* libaux */
++
+ #endif /* __sys_vfs_h */
 diff -ru a/sys/wait.h b/sys/wait.h
 --- a/sys/wait.h
 +++ b/sys/wait.h

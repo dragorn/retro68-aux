@@ -8,6 +8,11 @@ extern "C" {
 
 int isblank(int __c);
 
+/* A/UX only defines it outside _POSIX_SOURCE */
+#ifndef isascii
+#define isascii(c) (!((c) & ~0177))
+#endif
+
 #ifdef __cplusplus
 }
 #endif

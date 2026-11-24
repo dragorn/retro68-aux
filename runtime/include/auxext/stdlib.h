@@ -1,5 +1,5 @@
 /* <stdlib.h>: libaux additions and undeclared libc functions
-   (atexit, strtoul, div, ldiv are declared by A/UX) */
+   (atexit, strtoul, div, ldiv and the multibyte functions are declared by A/UX) */
 #ifndef __auxext_stdlib_h
 #define __auxext_stdlib_h
 

@@ -1,4 +1,5 @@
-# dropbear sshd, dbclient, dropbearkey and scp for A/UX, packaged as
+# dropbear sshd, dbclient, dropbearkey and scp for A/UX (plus sftp-server from
+# ports/sftp-server), packaged as
 # ${AUX_PORTS_DIR}/dropbear-VERSION-aux.tar (and .tar.Z when the host has
 # compress): unpack it on the A/UX machine and run "sh install.sh" as root.
 # tools/auxsend.py copies it over when the machine has only telnet.
