@@ -112,6 +112,23 @@ def login(t, user, password):
     t.read_until(rb"AUXSEND> $", 60)
 
 
+def connect(host, port, user, password):
+    """Log in and leave an sh with the stock PATH and the AUXSEND> prompt."""
+    # telnetd hangs up straight away while an earlier session's pty is
+    # still being released
+    for tries in range(5):
+        t = Telnet(host, port, 5)
+        try:
+            t.read_until(rb"login: ?$", 60)
+            break
+        except EOFError:
+            if tries == 4:
+                raise
+            time.sleep(3)
+    login(t, user, password)
+    return t
+
+
 def run(t, cmd, timeout=120):
     """Run one command; return its output and exit status."""
     t.send(cmd + "\r\n" + "echo \"AUXSEND-STATUS $?\"\r\n")
@@ -177,18 +194,7 @@ def main():
         data = f.read()
     name = os.path.basename(a.file)
 
-    # telnetd hangs up straight away while an earlier session's pty is
-    # still being released
-    for tries in range(5):
-        t = Telnet(a.host, a.port, 5)
-        try:
-            t.read_until(rb"login: ?$", 60)
-            break
-        except EOFError:
-            if tries == 4:
-                raise
-            time.sleep(3)
-    login(t, a.user, a.password)
+    t = connect(a.host, a.port, a.user, a.password)
 
     dest = a.dest or "/tmp/" + name
     _, isdir = run(t, "test -d %s" % quote(dest))
