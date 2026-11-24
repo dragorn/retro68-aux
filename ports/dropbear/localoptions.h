@@ -18,3 +18,6 @@
    alert; as a daemon, logins aren't logged and failures go to
    /usr/adm/messages */
 #define LOG_AUTHPRIV LOG_DAEMON
+
+/* OpenSSH's sftp-server, from ports/sftp-server, installed with dropbear */
+#define SFTPSERVER_PATH "/usr/local/libexec/sftp-server"

@@ -10,7 +10,7 @@ typedef unsigned int useconds_t;
 extern "C" {
 #endif
 
-void bzero(void *__s, int __n);
+void bzero(void *__s, size_t __n);
 
 #ifdef __cplusplus
 }

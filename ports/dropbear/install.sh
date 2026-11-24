@@ -163,11 +163,11 @@ fi
 chmod 700 $ETC
 
 echo "installing dropbear:"
-for f in sbin/dropbear bin/dbclient bin/dropbearkey bin/scp
+for f in sbin/dropbear bin/dbclient bin/dropbearkey bin/scp libexec/sftp-server
 do
 	put $root/usr/local/$f /usr/local/$f 755
 done
-for f in man1/dbclient.1 man1/dropbearkey.1 man8/dropbear.8
+for f in man1/dbclient.1 man1/dropbearkey.1 man8/dropbear.8 man8/sftp-server.8
 do
 	put $root/usr/local/share/man/$f /usr/local/share/man/$f 644
 done

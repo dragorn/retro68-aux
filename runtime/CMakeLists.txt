@@ -14,6 +14,8 @@ add_library(aux STATIC
     src/malloc.c
     src/math.c
     src/matherr.c
+    src/mb.c
+    src/mbtowc.c
     src/random.c
     src/resource.c
     src/scanf.c
