@@ -1,3 +1,12 @@
+# also builds on its own (cmake -S tools), for extract-auxroot.py's auxfs
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    cmake_minimum_required(VERSION 3.20)
+    project(AuxTools CXX)
+    set(CMAKE_CXX_STANDARD 20)
+    set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
+    set(AUX_PREFIX "${CMAKE_BINARY_DIR}/toolchain")
+endif()
+
 add_library(AuxFormats STATIC common/AuxFormats.cc common/AuxFormats.h)
 target_include_directories(AuxFormats PUBLIC common)
 

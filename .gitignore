@@ -1,2 +1,4 @@
 build/
 downloads/
+/aux-root/
+__pycache__/
