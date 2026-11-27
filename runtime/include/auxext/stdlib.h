@@ -23,6 +23,7 @@ long double strtold(const char *__nptr, char **__endptr);
 void _Exit(int __status) __attribute__((__noreturn__));
 int setenv(const char *__name, const char *__value, int __overwrite);
 int unsetenv(const char *__name);
+int clearenv(void);
 long random(void);
 void srandom(unsigned __seed);
 
@@ -34,6 +35,10 @@ char *realpath(const char *__path, char *__resolved);
 
 #ifdef __cplusplus
 }
+#endif
+
+#ifndef alloca
+#define alloca(size) __builtin_alloca(size)
 #endif
 
 #endif

@@ -8,7 +8,19 @@
 extern "C" {
 #endif
 
-typedef int socklen_t;
+typedef unsigned int socklen_t;
+
+/* no IPv6 in the kernel: socket() fails with this family */
+#ifndef AF_INET6
+#define AF_INET6 24
+#define PF_INET6 AF_INET6
+#endif
+
+struct sockaddr_storage
+{
+    short ss_family;
+    char __ss_pad[126];
+} __attribute__((aligned(4)));
 
 #ifndef SHUT_RD
 #define SHUT_RD 0

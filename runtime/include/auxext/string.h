@@ -12,6 +12,7 @@ char *strdup(const char *__s);
 char *strndup(const char *__s, size_t __max);
 char *stpcpy(char *__dst, const char *__src);
 char *strsep(char **__sp, const char *__delim);
+char *strtok_r(char *__s, const char *__delim, char **__save);
 size_t strlcpy(char *__dst, const char *__src, size_t __size);
 size_t strlcat(char *__dst, const char *__src, size_t __size);
 void *memrchr(const void *__s, int __c, size_t __n);

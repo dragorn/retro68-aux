@@ -176,6 +176,14 @@ int unsetenv(const char *name)
     return 0;
 }
 
+/* keeps the environ array, which putenv may have allocated and later reallocs */
+int clearenv(void)
+{
+    if (environ)
+        environ[0] = NULL;
+    return 0;
+}
+
 /* A/UX has random() but no srandom(); this pair replaces both. */
 static unsigned long rand_state[2] = { 0x2545f491, 0x9e3779b9 };
 
