@@ -1,0 +1,169 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e0b48c3..4c71e76 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,6 +1,7 @@
+ cmake_minimum_required(VERSION 3.13)
+ INCLUDE(CheckLibraryExists)
+ INCLUDE(CheckFunctionExists)
++INCLUDE(CheckIncludeFile)
+ 
+ PROJECT(ubox C)
+ 
+@@ -18,7 +19,19 @@ INCLUDE(FindPkgConfig)
+ PKG_SEARCH_MODULE(JSONC json-c REQUIRED)
+ INCLUDE_DIRECTORIES(${JSONC_INCLUDE_DIRS})
+ 
+-SET(SOURCES avl.c avl-cmp.c blob.c blobmsg.c uloop.c usock.c ustream.c ustream-fd.c vlist.c utils.c safe_list.c runqueue.c md5.c kvlist.c ulog.c base64.c udebug.c udebug-remote.c)
++SET(SOURCES avl.c avl-cmp.c blob.c blobmsg.c uloop.c usock.c ustream.c ustream-fd.c vlist.c utils.c safe_list.c runqueue.c md5.c kvlist.c ulog.c base64.c)
++
++CHECK_INCLUDE_FILE(regex.h HAVE_REGEX_H)
++IF(HAVE_REGEX_H)
++	ADD_DEFINITIONS(-DHAVE_REGEX_H)
++ENDIF()
++
++# udebug's ring buffers need mmap
++CHECK_INCLUDE_FILE(sys/mman.h HAVE_SYS_MMAN_H)
++IF(HAVE_SYS_MMAN_H)
++	ADD_DEFINITIONS(-DHAVE_SYS_MMAN_H)
++	LIST(APPEND SOURCES udebug.c udebug-remote.c)
++ENDIF()
+ 
+ ADD_LIBRARY(ubox SHARED ${SOURCES})
+ ADD_LIBRARY(ubox-static STATIC ${SOURCES})
+@@ -89,6 +102,10 @@ IF(EXISTS ${json})
+ 	ADD_LIBRARY(json_script SHARED json_script.c)
+ 	TARGET_LINK_LIBRARIES(json_script ubox)
+ 
++	ADD_LIBRARY(json_script-static STATIC json_script.c)
++	SET_TARGET_PROPERTIES(json_script-static
++			      PROPERTIES OUTPUT_NAME json_script)
++
+ 	INSTALL(TARGETS blobmsg_json blobmsg_json-static jshn json_script
+ 		ARCHIVE DESTINATION lib
+ 		LIBRARY DESTINATION lib
+diff --git a/json_script.c b/json_script.c
+index d33462b..bbddeca 100644
+--- a/json_script.c
++++ b/json_script.c
+@@ -14,7 +14,9 @@
+  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+  */
+ #include <sys/stat.h>
++#ifdef HAVE_REGEX_H
+ #include <regex.h>
++#endif
+ 
+ #include "avl-cmp.h"
+ #include "json_script.h"
+@@ -213,12 +215,18 @@ static const struct json_handler cmd[] = {
+ 
+ static int eq_regex_cmp(const char *str, const char *pattern, bool regex)
+ {
++#ifdef HAVE_REGEX_H
+ 	regex_t reg;
+ 	int ret;
++#endif
+ 
+ 	if (!regex)
+ 		return !strcmp(str, pattern);
+ 
++	/* without POSIX regex, "regex" expressions never match */
++#ifndef HAVE_REGEX_H
++	return 0;
++#else
+ 	if (regcomp(&reg, pattern, REG_EXTENDED | REG_NOSUB))
+ 		return 0;
+ 
+@@ -226,6 +234,7 @@ static int eq_regex_cmp(const char *str, const char *pattern, bool regex)
+ 	regfree(&reg);
+ 
+ 	return ret;
++#endif
+ }
+ 
+ static int expr_eq_regex(struct json_call *call, struct blob_attr *expr, bool regex)
+diff --git a/ulog.c b/ulog.c
+index 6c2c1f8..19a4553 100644
+--- a/ulog.c
++++ b/ulog.c
+@@ -155,6 +155,7 @@ void ulog(int priority, const char *fmt, ...)
+ {
+ 	va_list ap;
+ 
++#ifdef HAVE_SYS_MMAN_H
+ 	if (udb) {
+ 		va_start(ap, fmt);
+ 		udebug_entry_init(udb);
+@@ -162,6 +163,7 @@ void ulog(int priority, const char *fmt, ...)
+ 		udebug_entry_add(udb);
+ 		va_end(ap);
+ 	}
++#endif
+ 
+ 	if (priority > _ulog_threshold)
+ 		return;
+diff --git a/utils.c b/utils.c
+index 6d4c36c..1526c48 100644
+--- a/utils.c
++++ b/utils.c
+@@ -16,7 +16,9 @@
+  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+  */
+ 
++#ifdef HAVE_SYS_MMAN_H
+ #include <sys/mman.h>
++#endif
+ #include <errno.h>
+ #include <stdarg.h>
+ #include <stdlib.h>
+@@ -127,6 +129,7 @@ out:
+ 
+ #endif
+ 
++#ifdef HAVE_SYS_MMAN_H
+ void *cbuf_alloc(unsigned int order)
+ {
+ 	char path[] = "/tmp/cbuf-XXXXXX";
+@@ -171,6 +174,7 @@ void cbuf_free(void *ptr, unsigned int order)
+ {
+ 	munmap(ptr, cbuf_size(order) * 2);
+ }
++#endif
+ 
+ int mkdir_p(char *dir, mode_t mask)
+ {
+diff --git a/utils.h b/utils.h
+index 56b1757..f7e3600 100644
+--- a/utils.h
++++ b/utils.h
+@@ -84,6 +84,12 @@ int clock_gettime(int type, struct timespec *tv);
+ #include <machine/byte_order.h>
+ #elif defined(__FreeBSD__)
+ #include <sys/endian.h>
++#elif defined(__AUX__)
++#ifndef BYTE_ORDER
++#define BYTE_ORDER __BYTE_ORDER__
++#define BIG_ENDIAN __ORDER_BIG_ENDIAN__
++#define LITTLE_ENDIAN __ORDER_LITTLE_ENDIAN__
++#endif
+ #else
+ #include <machine/endian.h>
+ #endif
+@@ -255,6 +261,8 @@ static inline unsigned int cbuf_order(unsigned int x)
+ 	return 32 - __builtin_clz(x - 1);
+ }
+ 
++/* the mmap'd ring buffers need a system with sysconf(_SC_PAGESIZE) */
++#ifdef _SC_PAGESIZE
+ static inline unsigned long cbuf_size(int order)
+ {
+ 	unsigned long page_size = sysconf(_SC_PAGESIZE);
+@@ -268,6 +276,7 @@ static inline unsigned long cbuf_size(int order)
+ 
+ void *cbuf_alloc(unsigned int order);
+ void cbuf_free(void *ptr, unsigned int order);
++#endif
+ int mkdir_p(char *dir, mode_t mask);
+ 
+ #endif

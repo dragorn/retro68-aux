@@ -9,6 +9,7 @@ add_library(aux STATIC
     src/snprintf.c
     src/ssp.c
     src/string.c
+    src/strptime.c
     src/stdlib.c
     src/inet.c
     src/malloc.c
@@ -16,6 +17,8 @@ add_library(aux STATIC
     src/matherr.c
     src/mb.c
     src/mbtowc.c
+    src/netdb.c
+    src/poll.c
     src/random.c
     src/resource.c
     src/scanf.c

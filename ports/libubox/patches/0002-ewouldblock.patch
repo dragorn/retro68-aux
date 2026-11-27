@@ -1,0 +1,13 @@
+diff --git a/ustream-fd.c b/ustream-fd.c
+index fe4abc6..3ca5683 100644
+--- a/ustream-fd.c
++++ b/ustream-fd.c
+@@ -63,7 +63,7 @@ static void ustream_fd_read_pending(struct ustream_fd *sf, bool *more)
+ 			if (errno == EINTR)
+ 				continue;
+ 
+-			if (errno == EAGAIN || errno == ENOTCONN)
++			if (errno == EAGAIN || errno == EWOULDBLOCK || errno == ENOTCONN)
+ 				return;
+ 
+ 			len = 0;

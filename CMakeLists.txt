@@ -239,7 +239,13 @@ endif()
 
 option(AUX_BUILD_PORTS "build the programs in ports/ for A/UX" ON)
 set(AUX_PORTS_DIR "${CMAKE_BINARY_DIR}/ports" CACHE PATH "where port packages are built")
+# libraries the ports build for each other
+set(AUX_PORTS_STAGE "${AUX_PORTS_DIR}/stage")
 if(AUX_BUILD_PORTS)
+    include(cmake/AuxPackage.cmake)
     include(ports/dropbear/dropbear.cmake)
     include(ports/sftp-server/sftp-server.cmake)
+    include(ports/json-c/json-c.cmake)
+    include(ports/libubox/libubox.cmake)
+    include(ports/uhttpd/uhttpd.cmake)
 endif()

@@ -96,6 +96,23 @@ char *strsep(char **sp, const char *delim)
     return s;
 }
 
+char *strtok_r(char *s, const char *delim, char **save)
+{
+    if (!s)
+        s = *save;
+    s += strspn(s, delim);
+    if (!*s)
+    {
+        *save = s;
+        return NULL;
+    }
+    char *e = s + strcspn(s, delim);
+    if (*e)
+        *e++ = 0;
+    *save = e;
+    return s;
+}
+
 size_t strlcpy(char *dst, const char *src, size_t size)
 {
     size_t n = strlen(src);

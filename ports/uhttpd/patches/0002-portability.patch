@@ -1,0 +1,99 @@
+diff --git a/file.c b/file.c
+index e89f0ce..513dab8 100644
+--- a/file.c
++++ b/file.c
+@@ -21,12 +21,13 @@
+ # define _DEFAULT_SOURCE
+ #endif
+ 
++#ifndef _BSD_SOURCE
+ #define _BSD_SOURCE
++#endif
+ #define _DARWIN_C_SOURCE
+ #define _XOPEN_SOURCE 700
+ 
+ #include <sys/types.h>
+-#include <sys/dir.h>
+ #include <time.h>
+ #include <strings.h>
+ #include <dirent.h>
+@@ -314,7 +315,7 @@ static const char * uh_file_mime_lookup(const char *path)
+ static const char * uh_file_mktag(struct stat *s, char *buf, int len)
+ {
+ 	snprintf(buf, len, "\"%" PRIx64 "-%" PRIx64 "-%" PRIx64 "\"",
+-	         s->st_ino, s->st_size, (uint64_t)s->st_mtime);
++	         (uint64_t)s->st_ino, (uint64_t)s->st_size, (uint64_t)s->st_mtime);
+ 
+ 	return buf;
+ }
+@@ -495,10 +496,26 @@ static int uh_file_if_unmodified_since(struct client *cl, struct stat *s)
+ 	return true;
+ }
+ 
++#ifdef DT_DIR
++#define dirent_isdir(de) (!!((de)->d_type & DT_DIR))
++#else
++/* no d_type: stat the entry in the directory being listed */
++static const char *dirent_base;
++
++static bool dirent_isdir(const struct dirent *de)
++{
++	char path[PATH_MAX];
++	struct stat s;
++
++	snprintf(path, sizeof(path), "%s/%s", dirent_base, de->d_name);
++	return !stat(path, &s) && S_ISDIR(s.st_mode);
++}
++#endif
++
+ static int dirent_cmp(const struct dirent **a, const struct dirent **b)
+ {
+-	bool dir_a = !!((*a)->d_type & DT_DIR);
+-	bool dir_b = !!((*b)->d_type & DT_DIR);
++	bool dir_a = dirent_isdir(*a);
++	bool dir_b = dirent_isdir(*b);
+ 
+ 	/* directories first */
+ 	if (dir_a != dir_b)
+@@ -523,7 +540,7 @@ static void list_entries(struct client *cl, struct dirent **files, int count,
+ 	file = local_path + local_path_len;
+ 	for (i = 0; i < count; i++) {
+ 		const char *name = files[i]->d_name;
+-		bool dir = !!(files[i]->d_type & DT_DIR);
++		bool dir = dirent_isdir(files[i]);
+ 
+ 		if (name[0] == '.' && name[1] == 0)
+ 			goto next;
+@@ -584,6 +601,9 @@ static void uh_file_dirlist(struct client *cl, struct path_info *pi)
+ 		"<body><h1>Index of %s</h1><hr /><ol>",
+ 		escaped_path, escaped_path);
+ 
++#ifndef DT_DIR
++	dirent_base = pi->phys;
++#endif
+ 	count = scandir(pi->phys, &files, NULL, dirent_cmp);
+ 	if (count > 0) {
+ 		path_len = snprintf(uh_buf, sizeof(uh_buf), "%s", pi->phys);
+@@ -650,7 +670,7 @@ static void uh_file_data(struct client *cl, struct path_info *pi, int fd)
+ 			   uh_file_mime_lookup(pi->phys));
+ 
+ 	ustream_printf(cl->us, "Content-Length: %" PRIu64 "\r\n\r\n",
+-			   pi->stat.st_size);
++			   (uint64_t)pi->stat.st_size);
+ 
+ 
+ 	/* send body */
+diff --git a/main.c b/main.c
+index 286e344..32d8257 100644
+--- a/main.c
++++ b/main.c
+@@ -21,7 +21,9 @@
+ # define _DEFAULT_SOURCE
+ #endif
+ 
++#ifndef _BSD_SOURCE
+ #define _BSD_SOURCE
++#endif
+ #define _GNU_SOURCE
+ #define _XOPEN_SOURCE	700
+ #include <sys/types.h>

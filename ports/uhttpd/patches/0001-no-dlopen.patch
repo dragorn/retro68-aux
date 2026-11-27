@@ -1,0 +1,76 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 87443a6..2c522c5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.10)
+ PROJECT(uhttpd C)
+ 
+ INCLUDE (CheckFunctionExists)
++INCLUDE (CheckIncludeFile)
+ 
+ SET(CMAKE_SHARED_LIBRARY_LINK_C_FLAGS "")
+ ADD_DEFINITIONS(-D_FILE_OFFSET_BITS=64 -Os -Wall -Werror -Wmissing-declarations --std=gnu99 -g3)
+@@ -22,6 +23,11 @@ IF(LIBS STREQUAL "LIBS-NOTFOUND")
+ 	SET(LIBS "")
+ ENDIF()
+ 
++CHECK_INCLUDE_FILE(dlfcn.h HAVE_DLFCN_H)
++IF(HAVE_DLFCN_H)
++	ADD_DEFINITIONS(-DHAVE_DLFCN_H)
++ENDIF()
++
+ FIND_PATH(ubox_include_dir libubox/usock.h)
+ INCLUDE_DIRECTORIES(${ubox_include_dir})
+ 
+@@ -42,7 +48,7 @@ FIND_LIBRARY(blobmsg_json NAMES blobmsg_json)
+ 
+ ADD_EXECUTABLE(uhttpd ${SOURCES})
+ FIND_LIBRARY(libjson NAMES json-c json)
+-TARGET_LINK_LIBRARIES(uhttpd ${ubox} dl ${json_script} ${blobmsg_json} ${libjson} ${LIBS})
++TARGET_LINK_LIBRARIES(uhttpd ${ubox} ${CMAKE_DL_LIBS} ${json_script} ${blobmsg_json} ${libjson} ${LIBS})
+ 
+ SET(PLUGINS "")
+ IF(LUA_SUPPORT)
+diff --git a/plugin.c b/plugin.c
+index b84236c..e6a4723 100644
+--- a/plugin.c
++++ b/plugin.c
+@@ -17,12 +17,15 @@
+  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+  */
+ 
++#ifdef HAVE_DLFCN_H
+ #include <dlfcn.h>
++#endif
+ #include "uhttpd.h"
+ #include "plugin.h"
+ 
+ static LIST_HEAD(plugins);
+ 
++#ifdef HAVE_DLFCN_H
+ static const struct uhttpd_ops ops = {
+ 	.dispatch_add = uh_dispatch_add,
+ 	.path_match = uh_path_match,
+@@ -36,9 +39,14 @@ static const struct uhttpd_ops ops = {
+ 	.urlencode = uh_urlencode,
+ 	.urldecode = uh_urldecode,
+ };
++#endif
+ 
+ int uh_plugin_init(const char *name)
+ {
++#ifndef HAVE_DLFCN_H
++	fprintf(stderr, "Could not open plugin %s: no dlopen on this system\n", name);
++	return -ENOENT;
++#else
+ 	struct uhttpd_plugin *p;
+ 	const char *sym;
+ 	void *dlh;
+@@ -58,6 +66,7 @@ int uh_plugin_init(const char *name)
+ 
+ 	list_add(&p->list, &plugins);
+ 	return p->init(&ops, &conf);
++#endif
+ }
+ 
+ void uh_plugin_post_init(void)

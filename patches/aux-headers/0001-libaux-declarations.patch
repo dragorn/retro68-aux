@@ -19,6 +19,16 @@ diff -ru a/ctype.h b/ctype.h
 +
  #endif /* _ctype_h */
  
+diff -ru a/dirent.h b/dirent.h
+--- a/dirent.h
++++ b/dirent.h
+@@ -30,4 +30,6 @@
+ 
+ #endif /* _SYSV_SOURCE || _POSIX_SOURCE */
+ 
++#include <auxext/dirent.h>	/* libaux */
++
+ #endif /* __dirent_h */
 diff -ru a/errno.h b/errno.h
 --- a/errno.h
 +++ b/errno.h
@@ -59,6 +69,16 @@ diff -ru a/netdb.h b/netdb.h
 +#include <auxext/netdb.h>	/* libaux */
 +
  #endif /* __netdb_h */
+diff -ru a/netinet/in.h b/netinet/in.h
+--- a/netinet/in.h
++++ b/netinet/in.h
+@@ -207,4 +207,6 @@
+ u_long	in_netof(), in_lnaof();
+ #endif
+ 
++#include <auxext/netinet_in.h>	/* libaux */
++
+ #endif /* __netinet_in_h */
 diff -ru a/pwd.h b/pwd.h
 --- a/pwd.h
 +++ b/pwd.h
