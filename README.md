@@ -2,14 +2,11 @@ Retro68-AUX
 ===========
 
 A GCC-based cross-compilation environment for Apple's A/UX 3.x on 68K Macs.
-Why? Because A/UX's own C compiler hasn't been updated since the early 1990s,
-there's no C++ compiler at all, and modern software expects both.
 It is built the same way as [Retro68](https://github.com/autc04/Retro68),
 which it borrows its design from, but it targets A/UX's Unix side instead of
 the Mac Toolbox.
 
-The A/UX changes to gcc and binutils are kept as patches, separate from the
-upstream sources, and are kept as small as possible; what A/UX's own libc
+The A/UX changes to gcc and binutils are in `patches/`; what A/UX's own libc
 lacks is filled in by a small runtime library instead.
 
 Installing/Building
@@ -28,7 +25,7 @@ Installing/Building
 - About 5 GB of disk space
 - The headers and libraries of an A/UX 3.x installation (3.0.1, 3.1 or 3.1.1)
   with the development files installed; see below
-- An ancient Mac running A/UX and/or an emulator.
+- A 68k Mac running A/UX and/or an emulator.
 
 For Ubuntu Linux, the following should be most of it:
 
@@ -44,8 +41,8 @@ manager and:
 To compile code for A/UX, you need A/UX's header files and libraries: the
 startup files and libraries from `/lib` and `/usr/lib`, and everything in
 `/usr/include`. They are Apple's files and the license doesn't allow
-redistributing them, so they're not included in this repository.
-You copy them out of your own A/UX system instead.
+redistributing them, so they're not included. You can copy them out of
+your own A/UX system, though.
 
 Two tools in `tools/` do this. Both make a directory like this:
 
@@ -183,6 +180,9 @@ and then, as root on the A/UX machine:
 and starts the server from `/etc/inittab`. `sh install.sh -u` removes it
 again and puts back any files it replaced.
 
+Performance is likely what you'd expect, or maybe even a little better.  On a
+Quadra 800, `scp` can get about 80Kb/sec.
+
 Sample programs
 ---------------
 
@@ -275,3 +275,9 @@ machine (see above).
 QEMU's Quadra 800 (with the ROM in `WORKDIR/q800.rom`), with telnet on host
 port 2323 and ssh on 2222. `test/auxsh.py` runs commands on it over telnet,
 and `test/qmon.py` talks to the QEMU monitor.
+
+## A/UX Versions
+
+This has really all been tested with A/UX 3.1, but it should work with older
+versions.
+
