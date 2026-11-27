@@ -1,0 +1,199 @@
+diff --git a/uloop-poll.c b/uloop-poll.c
+new file mode 100644
+index 0000000..8943087
+--- /dev/null
++++ b/uloop-poll.c
+@@ -0,0 +1,165 @@
++/*
++ * uloop - poll() backend for systems without epoll or kqueue
++ *
++ * Permission to use, copy, modify, and/or distribute this software for any
++ * purpose with or without fee is hereby granted, provided that the above
++ * copyright notice and this permission notice appear in all copies.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
++ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
++ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
++ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
++ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
++ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
++ * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
++ */
++
++/*
++ * Level triggered only: ULOOP_EDGE_TRIGGER fds are polled like the others,
++ * which ustream-fd handles.  Interval timers are not supported.
++ */
++
++static struct pollfd *poll_fds;
++static struct uloop_fd **poll_ufds;
++static int poll_n, poll_size, poll_start;
++
++/* no kernel object: poll_fd stays -1, or uloop_done() would close it */
++static int uloop_init_pollfd(void)
++{
++	return 0;
++}
++
++static int poll_find(struct uloop_fd *fd)
++{
++	int i;
++
++	for (i = 0; i < poll_n; i++)
++		if (poll_ufds[i] == fd)
++			return i;
++
++	return -1;
++}
++
++static int register_poll(struct uloop_fd *fd, unsigned int flags)
++{
++	int i = poll_find(fd);
++
++	if (i < 0) {
++		if (poll_n == poll_size) {
++			int size = poll_size ? poll_size * 2 : 16;
++			struct pollfd *pfds = realloc(poll_fds, size * sizeof(*pfds));
++			struct uloop_fd **ufds;
++
++			if (!pfds)
++				return -1;
++			poll_fds = pfds;
++
++			ufds = realloc(poll_ufds, size * sizeof(*ufds));
++			if (!ufds)
++				return -1;
++			poll_ufds = ufds;
++			poll_size = size;
++		}
++		i = poll_n++;
++		poll_ufds[i] = fd;
++	}
++
++	poll_fds[i].fd = fd->fd;
++	poll_fds[i].events = 0;
++	poll_fds[i].revents = 0;
++
++	if (flags & ULOOP_READ)
++		poll_fds[i].events |= POLLIN;
++
++	if (flags & ULOOP_WRITE)
++		poll_fds[i].events |= POLLOUT;
++
++	if (flags & ULOOP_PRIORITY)
++		poll_fds[i].events |= POLLPRI;
++
++	return 0;
++}
++
++static int __uloop_fd_delete(struct uloop_fd *sock)
++{
++	int i = poll_find(sock);
++
++	sock->flags = 0;
++	if (i < 0)
++		return 0;
++
++	poll_n--;
++	poll_fds[i] = poll_fds[poll_n];
++	poll_ufds[i] = poll_ufds[poll_n];
++
++	return 0;
++}
++
++static int uloop_fetch_events(int timeout)
++{
++	int nready, nev = 0;
++	int k;
++
++	nready = poll(poll_fds, poll_n, timeout);
++	if (nready <= 0)
++		return nready;
++
++	/* start where the last full batch stopped, so no fd starves */
++	for (k = 0; k < poll_n && nev < ULOOP_MAX_EVENTS; k++) {
++		int i = (poll_start + k) % poll_n;
++		struct uloop_fd_event *cur = &cur_fds[nev];
++		struct uloop_fd *u = poll_ufds[i];
++		short re = poll_fds[i].revents;
++		unsigned int ev = 0;
++
++		if (!re)
++			continue;
++
++		if (re & (POLLERR | POLLHUP | POLLNVAL))
++			u->error = true;
++
++		if (re & POLLIN)
++			ev |= ULOOP_READ;
++
++		if (re & POLLOUT)
++			ev |= ULOOP_WRITE;
++
++		if (re & POLLPRI)
++			ev |= ULOOP_PRIORITY;
++
++		if (re & POLLHUP)
++			u->eof = true;
++
++		cur->fd = u;
++		cur->events = ev;
++		nev++;
++	}
++	if (poll_n)
++		poll_start = (poll_start + k) % poll_n;
++
++	/* deleting reorders the poll arrays, so only after the scan */
++	for (k = 0; k < nev; k++) {
++		struct uloop_fd *u = cur_fds[k].fd;
++
++		if (u->error && !(u->flags & ULOOP_ERROR_CB))
++			uloop_fd_delete(u);
++	}
++
++	return nev;
++}
++
++static int timer_register(struct uloop_interval *tm, unsigned int msecs)
++{
++	errno = ENOSYS;
++	return -1;
++}
++
++static int timer_remove(struct uloop_interval *tm)
++{
++	return -1;
++}
++
++static int64_t timer_next(struct uloop_interval *tm)
++{
++	return -1;
++}
+diff --git a/uloop.c b/uloop.c
+index cdab7ed..857ac05 100644
+--- a/uloop.c
++++ b/uloop.c
+@@ -92,6 +92,10 @@ int uloop_fd_add(struct uloop_fd *sock, unsigned int flags);
+ #include "uloop-epoll.c"
+ #endif
+ 
++#ifdef USE_POLL
++#include "uloop-poll.c"
++#endif
++
+ static void set_signo(uint64_t *signums, int signo)
+ {
+ 	if (signo >= 1 && signo <= 64)
+diff --git a/uloop.h b/uloop.h
+index 0087dbc..fa9c3ae 100644
+--- a/uloop.h
++++ b/uloop.h
+@@ -26,6 +26,8 @@
+ 
+ #if defined(__APPLE__) || defined(__FreeBSD__)
+ #define USE_KQUEUE
++#elif defined(__AUX__)
++#define USE_POLL
+ #else
+ #define USE_EPOLL
+ #endif
