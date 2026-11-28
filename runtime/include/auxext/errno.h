@@ -8,5 +8,8 @@
 #ifndef EOVERFLOW
 #define EOVERFLOW 104
 #endif
+#ifndef ENOTSUP
+#define ENOTSUP EOPNOTSUPP
+#endif
 
 #endif

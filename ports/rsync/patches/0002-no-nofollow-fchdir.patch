@@ -1,0 +1,63 @@
+--- a/sender.c
++++ b/sender.c
+@@ -21,6 +21,12 @@
+ 
+ #include "rsync.h"
+ #include "inums.h"
++
++/* the no-*at() paths below pass O_NOFOLLOW to secure_relative_open(),
++ * which is a plain open() without AT_FDCWD */
++#ifndef O_NOFOLLOW
++#define O_NOFOLLOW 0
++#endif
+ 
+ extern int do_xfers;
+ extern int open_noatime;
+--- a/util1.c	2026-11-27 19:51:29
++++ b/util1.c	2026-11-27 19:51:29
+@@ -24,6 +24,18 @@
+ #include "ifuncs.h"
+ #include "itypes.h"
+ #include "inums.h"
++
++/* Without *at() calls, secure_relative_open() and the confined directory
++ * opens are plain open()s of the path, so O_NOFOLLOW is ignored and
++ * changing to the opened directory is a chdir() to the same path. */
++#ifndef O_NOFOLLOW
++#define O_NOFOLLOW 0
++#endif
++#ifdef AT_FDCWD
++#define fchdir_path(fd, path) fchdir(fd)
++#else
++#define fchdir_path(fd, path) chdir(path)
++#endif
+ #ifdef SUPPORT_IDN
+ #include <idn2.h>
+ #endif
+@@ -1352,7 +1364,7 @@
+ 				int dfd = open_no_attacker_symlinks_dirfd(dir);
+ 				if (dfd < 0)
+ 					return 0;
+-				if (fchdir(dfd) != 0) {
++				if (fchdir_path(dfd, dir) != 0) {
+ 					int e = errno;
+ 					close(dfd);
+ 					errno = e;
+@@ -1445,7 +1457,7 @@
+ 				if (dfd < 0) {
+ 					chdir_failed = 1;
+ 				} else {
+-					chdir_failed = fchdir(dfd) != 0;
++					chdir_failed = fchdir_path(dfd, curr_dir) != 0;
+ 					close(dfd);
+ 				}
+ 			} else if (am_daemon && symlink_optout_allowed()) {
+@@ -1463,7 +1475,7 @@
+ 				if (dfd < 0)
+ 					chdir_failed = 1;
+ 				else {
+-					chdir_failed = fchdir(dfd) != 0;
++					chdir_failed = fchdir_path(dfd, curr_dir) != 0;
+ 					close(dfd);
+ 				}
+ 			} else {

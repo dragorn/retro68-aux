@@ -27,6 +27,8 @@ struct rpcent *getrpcbyname(const char *__name);
 struct rpcent *getrpcbynumber(int __number);
 struct rpcent *getrpcent(void);
 void herror(const char *__s);
+int innetgr(const char *__netgroup, const char *__host, const char *__user,
+            const char *__domain);
 
 /* RFC 3493 name lookup, IPv4 only (libaux) */
 struct addrinfo
